@@ -2,7 +2,7 @@
 
 ## Question
 
-Which IT companies in Romania are worth exploring for my career, based on location, size and how the business has evolved? The app narrows thousands of companies down to a short list worth researching; it is not a ranking.
+Which IT companies in Romania are worth exploring for my career, based on location, size and how the business has evolved? The app narrows thousands of companies down to a short list worth researching, and I do the research on each one myself.
 
 ## Team
 
@@ -19,7 +19,7 @@ cp .env.example .env
 docker compose up
 ```
 
-Open <http://localhost:8501> once you see `loader-1 exited with code 0`. The first run downloads 0.73 GB and loads it, about 7 minutes in total on my laptop; later runs skip the load and the app is up in about 45 seconds. For a quicker try, set `SAMPLE_PCT=10` in `.env`. Stop with `Ctrl+C`; **don't run `docker compose down -v`**, it deletes the data and My list. After changing the code: `docker compose build loader app`. Tests and measurements: see `tests/` and `measure/benchmark.py`.
+Open <http://localhost:8501> once you see `loader-1 exited with code 0`. The first run downloads 0.73 GB and loads it, about 7 minutes in total on my laptop. Later runs skip the load, and the app is up in about 43 seconds. For a quicker try, set `SAMPLE_PCT=10` in `.env`. Stop it with `Ctrl+C`. **Don't run `docker compose down -v`**, because it deletes the data and My list. After changing the code, rebuild the images with `docker compose build loader app`. The tests are in `tests/` and the measurements in `measure/benchmark.py`.
 
 ## Data
 
@@ -33,7 +33,7 @@ Trade Registry (ONRC, snapshot 2026-11-04: 4.2 M firms, 4.7 M status rows) and M
 
 ## Measurements
 
-Apple M2, 8 GB RAM, Docker with 8 CPUs and 3.8 GiB. Each size run 3 times from an empty database, files already downloaded; averages shown (raw rows in `measure/results.csv`).
+Apple M2, 8 GB RAM, Docker with 8 CPUs and 3.8 GiB. Each size was run 3 times from an empty database, with the files already downloaded. The table shows the averages, and the raw rows are in `measure/results.csv`.
 
 | Measurement | 25% | 50% | 100% |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Apple M2, 8 GB RAM, Docker with 8 CPUs and 3.8 GiB. Each size run 3 times from a
 | Explore search, with / without indexes | 3.0 / 24.3 ms | 5.5 / 45.4 ms | 10.3 / 105.9 ms |
 | County totals, with / without indexes | 55.8 / 54.9 ms | 110.1 / 107.8 ms | 240.8 / 229.0 ms |
 
-The app container uses 51 MiB idle and peaks at 145 MiB while one user opens every page (full data, 3 runs). Load time grows about in proportion to the data, the loader's memory stays flat because rows are streamed, and indexes speed up the Explore search 10× but not queries that read most of the table.
+The app container uses 51 MiB idle and peaks at 145 MiB while one user opens every page (full data, 3 runs). Load time grows about in proportion to the data, and the loader's memory stays flat because rows are streamed. The indexes make the Explore search 10 times faster. Queries that read most of the table take the same time with or without them.
 
 ## Who did what
 
